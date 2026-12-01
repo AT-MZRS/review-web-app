@@ -1,0 +1,19 @@
+data/*
+
+# run results contain client data (docs/SPEC.md 3.4)
+wpq-runs/
+
+# built test fixtures (docs/SPEC.md 8.3)
+test/build/
+
+# caches
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Python virtual environments (uv)
+.venv/
+
+# dist
+dist/
