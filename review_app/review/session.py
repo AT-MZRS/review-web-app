@@ -215,6 +215,15 @@ def _location_checks(findings: list[NormalizedFinding], profile: WorkbookProfile
 def start_review(state: SessionState) -> None:
     if not state.can_start:
         return
+    if state.profile is not None:
+        sheet_order = {name: index for index, name in enumerate(state.profile.sheet_names)}
+        state.order = sorted(
+            state.order,
+            key=lambda fid: min(
+                (sheet_order[loc.sheet] for loc in state.findings[fid].locations if loc.sheet in sheet_order),
+                default=len(sheet_order),
+            ),
+        )
     state.mode = "review"
     state.page = "review"
     state.started_at = state.started_at or utc_now()

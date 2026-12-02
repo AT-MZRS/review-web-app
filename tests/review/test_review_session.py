@@ -36,6 +36,19 @@ def test_start_and_progress(state):
     assert state.current_id == "C002"  # first open Quick Fix
 
 
+def test_findings_follow_workbook_sheet_order(syn_report, syn_bytes):
+    for rule in syn_report["rules"]:
+        rule["findings"] = list(reversed(rule.get("findings") or []))
+    syn_report["rules"].reverse()
+    state = rs.start_session(SYN_NAME, syn_bytes, "Synthetic_Leadsheet.review.json", json.dumps(syn_report).encode())
+    report_order = state.order.copy()
+
+    rs.start_review(state)
+
+    assert report_order.index("C010") < report_order.index("C002")
+    assert state.order.index("C002") < state.order.index("C010") < state.order.index("C015")
+
+
 def test_blocking_errors_keep_the_upload_page(syn_bytes):
     state = rs.start_session(SYN_NAME, syn_bytes, "r.json", b"{broken")
     assert state.validation_errors and not state.can_start
@@ -70,7 +83,7 @@ def test_filters_keep_a_valid_current_finding(state):
     rs.set_filters(state, sheets=[], themes=["B. Work performed"])
     assert rs.visible_ids(state) == []
     rs.set_tab(state, Resolution.FOLLOW_UP)
-    assert rs.visible_ids(state) == ["C013", "C014", "C015", "C016"]
+    assert set(rs.visible_ids(state)) == {"C013", "C014", "C015", "C016"}
 
 
 def test_navigation(state):
